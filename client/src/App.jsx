@@ -28,7 +28,7 @@ const App = () => {
           <Route path='community' element={ <Community /> } />
         </Route>
       </Routes>
-      <h1>Starting</h1>
+    
     </div>
   )
 }
