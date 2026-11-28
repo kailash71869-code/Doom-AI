@@ -2,22 +2,31 @@ import { clerkClient } from "@clerk/express";
 
 
 
-export const auth = async (req,resizeBy,next)=>{
+let demoFreeUsage = 0;
+
+export const auth = async (req, res, next)=>{
     try {
-        const { userId ,has} = await req.auth();
-        const hasPremiumPlan = await has({plan: 'premium'});
+        if (req.headers['x-demo-mode'] === 'true') {
+            req.demoUserId = 'demo_user';
+            req.plan = req.headers['x-demo-plan'] === 'premium' ? 'premium' : 'free';
+            req.free_usage = demoFreeUsage;
+            return next();
+        }
+
+        const { userId, has } = req.auth();
+        const hasPremiumPlan = (await has({plan: 'fees'})) || (await has({plan: 'premium'}));
 
         const user= await clerkClient.users.getUser(userId);
 
-        if(!hasPremiumPlan && user.privateMetadata.free_usage){
-            req.free_usage = user.privateMetadata.free_usage
-        }else{
-            await clerkClient.users.updateUserMetadata(userId, { privateMetadata: {free_usage:0}})
+        req.plan = hasPremiumPlan ? 'premium' : 'free';
+        req.free_usage = user.privateMetadata?.free_usage ?? 0;
 
-            req.plan= hasPremiumPlan? 'premium':'free';
-            next()
-        }
+        next()
     } catch(error) {
         res.json({ success: false, message: error.message})
     }
-} 
+}
+
+export const incrementDemoUsage = () => {
+    demoFreeUsage += 1;
+}

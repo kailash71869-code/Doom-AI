@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useClerk, useUser, Show } from '@clerk/react'
-import { NavLink } from 'react-router-dom'
-import { House, SquarePen, Hash, ImageIcon, Eraser, Scissors, FileText, Users, LogOut } from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { House, SquarePen, Hash, ImageIcon, Eraser, Scissors, FileText, Users, LogOut, User } from 'lucide-react'
+import { disableDemoMode, getDemoPlan, isDemoMode, toggleDemoPlan } from '../utils/demo'
 
 
 const navItems=[
@@ -40,16 +41,39 @@ const navItems=[
 ]
 export const Sidebar = ({ sidebar, setSidebar }) => {
 
+    const navigate = useNavigate()
     const { user } = useUser()
     const { signOut, openUserProfile } = useClerk()
+    const [demo, setDemo] = useState(isDemoMode)
+    const [demoPlan, setDemoPlan] = useState(getDemoPlan)
 
-    if (!user) return null
+    useEffect(() => {
+      const syncDemo = () => {
+        setDemo(isDemoMode())
+        setDemoPlan(getDemoPlan())
+      }
+      window.addEventListener('demo-plan-change', syncDemo)
+      return () => window.removeEventListener('demo-plan-change', syncDemo)
+    }, [])
+
+    if (!user && !demo) return null
 
   return (
-    <div className={`w-60 shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between items-center max-sm:absolute top-14 bottom-0 z-20 sm:static sm:translate-x-0 ${sidebar ? 'translate-x-0' : '-translate-x-full'} transition-all duration-300 ease-in-out`}>
+    <div className={`w-60 shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between items-center max-sm:absolute top-16 bottom-0 z-20 sm:static sm:translate-x-0 ${sidebar ? 'translate-x-0' : '-translate-x-full'} transition-all duration-300 ease-in-out`}>
         <div className='my-7 w-full'>
-            <img src={ user.imageUrl } alt="User avatar" className='w-13 rounded-full mx-auto' />
-            <h1 className='mt-1 text-center'>{user.fullName}</h1>
+            {user ? (
+              <>
+                <img src={ user.imageUrl } alt="User avatar" className='w-13 rounded-full mx-auto' />
+                <h1 className='mt-1 text-center'>{user.fullName}</h1>
+              </>
+            ) : (
+              <>
+                <div className='w-13 h-13 rounded-full mx-auto bg-gradient-to-br from-[#3C81F6] to-[#9234EA] text-white flex items-center justify-center'>
+                  <User className='w-6 h-6' />
+                </div>
+                <h1 className='mt-1 text-center font-medium text-slate-800'>Demo User</h1>
+              </>
+            )}
 
             <div className='px-6 mt-5 text-sm text-gray-600 font-medium'>
                 {navItems.map(({ to, label, Icon }) => (
@@ -66,20 +90,41 @@ export const Sidebar = ({ sidebar, setSidebar }) => {
         </div>
 
         <div className='w-full border-t border-gray-200 p-4 px-7 flex items-center justify-between'>
-            <div onClick={() => openUserProfile()} className='flex gap-2 items-center cursor-pointer'>
-               <img src={user.imageUrl} className='w-8 rounded-full' alt="" />
+            <div onClick={() => (user ? openUserProfile() : toggleDemoPlan())} className='flex gap-2 items-center cursor-pointer'>
+               {user ? (
+                 <img src={user.imageUrl} className='w-8 rounded-full' alt="" />
+               ) : (
+                 <div className='w-8 h-8 rounded-full bg-gradient-to-br from-[#3C81F6] to-[#9234EA] text-white flex items-center justify-center text-xs font-semibold'>
+                   D
+                 </div>
+               )}
                <div>
-                <h1 className='text-sm font-medium'>{user.fullName}</h1>
+                <h1 className='text-sm font-medium'>{user ? user.fullName : 'Demo User'}</h1>
                 <p className='text-xs text-gray-500'>
-                    <Show when={{ plan: 'premium' }} fallback="Free">Premium</Show>
-                    Plan
+                    {user ? (
+                      <>
+                        <Show when={{ plan: 'fees' }} fallback={<Show when={{ plan: 'premium' }} fallback="Free">Premium</Show>}>Premium</Show>{' '}
+                        Plan
+                      </>
+                    ) : (
+                      <span className='text-indigo-600 font-medium'>
+                        {demoPlan === 'premium' ? 'Premium Plan' : 'Free Plan'} (Switch)
+                      </span>
+                    )}
                 </p> 
                </div>
             </div>
                 <button
                     type="button"
                     aria-label="Log out"
-                    onClick={() => signOut({ redirectUrl: '/' })}
+                    onClick={() => {
+                      if (user) {
+                        signOut({ redirectUrl: '/' })
+                      } else {
+                        disableDemoMode()
+                        navigate('/')
+                      }
+                    }}
                     className="text-gray-400 hover:text-gray-700 transition cursor-pointer"
                 >
                     <LogOut className="w-4.5" />
