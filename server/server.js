@@ -4,6 +4,7 @@ import 'dotenv/config';
 import { clerkMiddleware, requireAuth } from '@clerk/express'
 import aiRouter from './routes/aiRoutes.js'
 import { connectCloudinary } from './configs/cloudinary.js'
+import { connectRedis } from './configs/redis.js';
 import userRouters from './routes/userRoutes.js';
 import sql from './configs/db.js';
 import nodemailer from 'nodemailer';
@@ -11,6 +12,7 @@ import nodemailer from 'nodemailer';
 const app=express()
 
 await connectCloudinary()
+await connectRedis()
 
 app.use(cors())
 app.use(express.json())

@@ -1,12 +1,19 @@
 import sql from "../configs/db.js"
+import { deleteCache, getCache, setCache } from "../configs/redis.js"
 
 
 
 export const getUserCreations = async(req,res) => {
     try {
         const { userId } = req.demoUserId ? { userId: req.demoUserId } : req.auth()
+        const cacheKey = `user_creations:${userId}`;
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return res.json({ success: true, creations: cached });
+        }
 
         const creations = await sql`SELECT * FROM creations WHERE user_id = ${userId} ORDER BY created_at DESC`;
+        await setCache(cacheKey, creations, 60);
 
         res.json({ success: true, creations});
     }catch(error){
@@ -16,8 +23,14 @@ export const getUserCreations = async(req,res) => {
 
 export const getPublishedCreations = async(req,res) => {
     try {
+        const cacheKey = 'published_creations';
+        const cached = await getCache(cacheKey);
+        if (cached) {
+            return res.json({ success: true, creations: cached });
+        }
 
         const creations = await sql`SELECT * FROM creations WHERE publish=true ORDER BY created_at DESC`;
+        await setCache(cacheKey, creations, 60);
 
         res.json({ success: true, creations});
     }catch(error){
@@ -54,6 +67,7 @@ export const toggleLikeCreation = async(req,res) => {
         const formattedArray = `{${updatedLike.join(',')}}`
 
         await sql`UPDATE creations SET likes = ${formattedArray}::text[] WHERE id= ${id}`;
+        await deleteCache('published_creations', `user_creations:${creation.user_id}`);
 
         res.json({ success: true, message});
     }catch(error){

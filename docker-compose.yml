@@ -1,0 +1,35 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  server:
+    build:
+      context: ./server
+    ports:
+      - "3001:3000"
+    env_file:
+      - ./server/.env
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_CLERK_PUBLISHABLE_KEY: ${VITE_CLERK_PUBLISHABLE_KEY:-pk_test_aWRlYWwtZGlub3NhdXItODE4NS5jbGVyay5hY2NvdW50cy5kZXYk}
+        VITE_BASE_URL: ${VITE_BASE_URL:-}
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    restart: unless-stopped
