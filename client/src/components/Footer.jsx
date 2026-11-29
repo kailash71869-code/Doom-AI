@@ -50,7 +50,7 @@ export const Footer = () => {
                         Experience the power of AI with Quick AI. Transform your content creation process with our suite of premium AI tools. Write articles, generate images, and enhance your workflow.
                     </p>
                 </div>
-                <div className="flex-1 flex items-start md:justify-end gap-20">
+                <div className="flex-1 flex flex-col sm:flex-row items-start md:justify-end gap-10 sm:gap-16 lg:gap-20">
                     <div>
                         <h2 className="font-semibold mb-5 text-gray-800">Company</h2>
                         <ul className="text-sm space-y-2">

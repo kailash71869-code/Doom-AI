@@ -40,9 +40,9 @@ export const RemoveBackground = () => {
     }
 
   return (
-     <div className='h-full overflow-y-scroll p-6 flex items-start flex-wrap gap-4 text-slate-700'>
+     <div className='h-full overflow-y-scroll p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 items-start gap-4 text-slate-700'>
       {/* left col */}
-      <form onSubmit={onSubmitHandler} className='w-full max-w-lg p-4 bg-white rounded-lg border border-gray-200'>
+      <form onSubmit={onSubmitHandler} className='w-full p-4 bg-white rounded-lg border border-gray-200'>
         <div className='flex items-center gap-3'>
           <Sparkles className='w-6 text-[#FF4938]' />
           <h1 className='text-xl font-semibold'>BackGround Removal</h1>
@@ -61,7 +61,7 @@ export const RemoveBackground = () => {
         </button>
       </form>
       {/* Right col */}
-      <div className='w-full max-w-lg p-4 bg-white rounded-lg flex flex-col border border-gray-200 min-h-96'>
+      <div className='w-full p-4 bg-white rounded-lg flex flex-col border border-gray-200 min-h-96'>
         <div className='flex items-center gap-3'>
           <Eraser className='w-5 h-5 text-[#FF4938]'/>
           <h1 className='text-xl font-semibold'>Processed Image</h1>
