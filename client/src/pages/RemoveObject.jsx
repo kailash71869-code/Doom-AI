@@ -21,14 +21,15 @@ export const RemoveObject = () => {
           try {
            setLoading(true)
 
-           if(object.split(' ').length > 1){
+           const trimmedObject = object.trim()
+           if(trimmedObject.split(/\s+/).length > 1){
             setLoading(false)
             return toast('Please enter only one object name')
            }
 
           const formData= new FormData()
           formData.append('image', input)
-          formData.append('object', object)
+          formData.append('object', trimmedObject)
 
           const { data } = await axios.post('/api/ai/remove-image-object', formData, {headers : await getAuthHeaders(getToken)})
 

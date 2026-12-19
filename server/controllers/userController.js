@@ -1,4 +1,4 @@
-import sql from "../configs/db.js"
+import { getPublishedCreationsList, getUserCreationsList, toggleCreationLike } from "../configs/store.js"
 import { deleteCache, getCache, setCache } from "../configs/redis.js"
 
 
@@ -12,7 +12,7 @@ export const getUserCreations = async(req,res) => {
             return res.json({ success: true, creations: cached });
         }
 
-        const creations = await sql`SELECT * FROM creations WHERE user_id = ${userId} ORDER BY created_at DESC`;
+        const creations = await getUserCreationsList(userId);
         await setCache(cacheKey, creations, 60);
 
         res.json({ success: true, creations});
@@ -29,7 +29,7 @@ export const getPublishedCreations = async(req,res) => {
             return res.json({ success: true, creations: cached });
         }
 
-        const creations = await sql`SELECT * FROM creations WHERE publish=true ORDER BY created_at DESC`;
+        const creations = await getPublishedCreationsList();
         await setCache(cacheKey, creations, 60);
 
         res.json({ success: true, creations});
@@ -44,32 +44,18 @@ export const toggleLikeCreation = async(req,res) => {
 
         const {userId } = req.demoUserId ? { userId: req.demoUserId } : req.auth()
         const {id} = req.body
-
-        const [ creation ] = await sql`SELECT * FROM creations WHERE id=${id}`
-
-        if(!creation){
-            return res.json({ success: false, message: "Creation not found"})
+        if (!id) {
+            return res.json({ success: false, message: "Creation id is required" });
         }
 
-        const currentLikes = creation.likes || [];
-        const userIdStr = userId.toString();
-        let updatedLike;
-        let message;
-
-        if(currentLikes.includes(userIdStr)){
-            updatedLike = currentLikes.filter((user)=>user !== userIdStr);
-            message = 'Creation Unliked'
-        }else{
-            updatedLike = [...currentLikes, userIdStr]
-            message = 'Creation Liked'
+        const result = await toggleCreationLike(id, userId);
+        if (!result.found) {
+            return res.json({ success: false, message: "Creation not found" });
         }
 
-        const formattedArray = `{${updatedLike.join(',')}}`
+        await deleteCache('published_creations', `user_creations:${result.ownerId}`);
 
-        await sql`UPDATE creations SET likes = ${formattedArray}::text[] WHERE id= ${id}`;
-        await deleteCache('published_creations', `user_creations:${creation.user_id}`);
-
-        res.json({ success: true, message});
+        res.json({ success: true, message: result.message });
     }catch(error){
         res.json({ success: false, message: error.message});
     }

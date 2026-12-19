@@ -6,7 +6,7 @@ import aiRouter from './routes/aiRoutes.js'
 import { connectCloudinary } from './configs/cloudinary.js'
 import { connectRedis } from './configs/redis.js';
 import userRouters from './routes/userRoutes.js';
-import sql from './configs/db.js';
+import { insertFeedback } from './configs/store.js';
 import nodemailer from 'nodemailer';
 
 const app=express()
@@ -26,7 +26,7 @@ app.post('/api/public/subscribe', async (req, res) => {
         if (!email || !email.trim()) {
             return res.json({ success: false, message: 'Email is required' });
         }
-        await sql`INSERT INTO feedback_messages(email, message) VALUES (${email.trim()}, ${message.trim()})`;
+        await insertFeedback(email.trim(), message.trim());
 
         if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
             const transporter = nodemailer.createTransport({
@@ -61,6 +61,10 @@ app.use((req, res, next) => {
 
 app.use('/api/ai', aiRouter)
 app.use('/api/user', userRouters)
+
+app.use('/api', (req, res) => {
+    res.status(404).json({ success: false, message: `Route not found: ${req.method} ${req.originalUrl}` });
+})
 
 const PORT= process.env.PORT || 3000;
 

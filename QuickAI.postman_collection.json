@@ -1,0 +1,235 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-quick-ai-backend-collection",
+    "name": "Quick AI Backend API",
+    "description": "Complete Postman collection for testing all Quick AI backend routes in Demo Mode or with Clerk Bearer Auth.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "demoMode", "value": "true", "type": "string" },
+    { "key": "demoPlan", "value": "premium", "type": "string" },
+    { "key": "creationId", "value": "1", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Health Check (GET /)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Subscribe / Feedback (POST /api/public/subscribe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"message\": \"Testing subscribe endpoint from Postman\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/subscribe",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "subscribe"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Routes",
+      "item": [
+        {
+          "name": "Generate Article (POST /api/ai/generate-article)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Write an article about the future of AI in healthcare in Short (500-800 words)\",\n  \"length\": 800\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/generate-article",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "generate-article"]
+            }
+          }
+        },
+        {
+          "name": "Generate Blog Title (POST /api/ai/generate-blog-title)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Generate a blog title for the keyword Cloud Computing in the category Technology\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/generate-blog-title",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "generate-blog-title"]
+            }
+          }
+        },
+        {
+          "name": "Generate Image (POST /api/ai/generate-image)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"prompt\": \"Generate an image of a futuristic city at sunset in the style Realistic\",\n  \"publish\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/generate-image",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "generate-image"]
+            }
+          }
+        },
+        {
+          "name": "Remove Image Background (POST /api/ai/remove-image-background)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/remove-image-background",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "remove-image-background"]
+            }
+          }
+        },
+        {
+          "name": "Remove Image Object (POST /api/ai/remove-image-object)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "image", "type": "file", "src": "" },
+                { "key": "object", "value": "watch", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/remove-image-object",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "remove-image-object"]
+            }
+          }
+        },
+        {
+          "name": "Resume Review (POST /api/ai/resume-review)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "resume", "type": "file", "src": "" }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ai/resume-review",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "ai", "resume-review"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Routes",
+      "item": [
+        {
+          "name": "Get User Creations (GET /api/user/get-user-creations)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/get-user-creations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "get-user-creations"]
+            }
+          }
+        },
+        {
+          "name": "Get Published Creations (GET /api/user/get-published-creations)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/user/get-published-creations",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "get-published-creations"]
+            }
+          }
+        },
+        {
+          "name": "Toggle Like Creation (POST /api/user/toggle-like-creation)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-demo-mode", "value": "{{demoMode}}" },
+              { "key": "x-demo-plan", "value": "{{demoPlan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{creationId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/user/toggle-like-creation",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "user", "toggle-like-creation"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

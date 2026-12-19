@@ -45,7 +45,7 @@ export const RemoveBackground = () => {
       <form onSubmit={onSubmitHandler} className='w-full p-4 bg-white rounded-lg border border-gray-200'>
         <div className='flex items-center gap-3'>
           <Sparkles className='w-6 text-[#FF4938]' />
-          <h1 className='text-xl font-semibold'>BackGround Removal</h1>
+          <h1 className='text-xl font-semibold'>Background Removal</h1>
         </div>
         <p className='mt-6 text-sm font-medium'>Upload Image</p>
 
@@ -72,7 +72,7 @@ export const RemoveBackground = () => {
             <div className='flex-1 flex justify-center items-center'>
           <div className='text-sm flex flex-col items-center gap-5 text-gray-500'>
             <Eraser className='w-9 h-9' />
-            <p>Upload an image and click "Remove BackGround" to get started</p>
+            <p>Upload an image and click "Remove Background" to get started</p>
           </div>
         </div>
           ) : (

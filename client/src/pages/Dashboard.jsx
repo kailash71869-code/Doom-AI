@@ -94,7 +94,11 @@ export const Dashboard = () => {
           <div>
             <p className='text-sm text-slate-500 font-medium'>This Month</p>
             <h2 className='text-2xl font-bold text-slate-800 mt-1'>
-              {creations.filter(c => new Date(c.created_at).getMonth() === new Date().getMonth()).length}
+              {creations.filter(c => {
+                const d = new Date(c.createdAt ?? c.created_at)
+                const now = new Date()
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
+              }).length}
             </h2>
           </div>
           <div className='w-11 h-11 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#EF4444] text-white flex justify-center items-center shadow-lg shadow-orange-200'>
@@ -111,7 +115,11 @@ export const Dashboard = () => {
         ): (<div className='space-y-3'>
         <p className='mt-6 mb-4 text-lg font-semibold text-slate-700'>Recent Creations</p>
         {
-          creations.map((item) => <CreationItems key={item.id} item={item} />)
+          creations.length === 0 ? (
+            <p className='text-sm text-slate-500'>No creations yet. Pick any AI tool from the sidebar to get started!</p>
+          ) : (
+            creations.map((item) => <CreationItems key={item.id} item={item} />)
+          )
         }
         </div>
         )

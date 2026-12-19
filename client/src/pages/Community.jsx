@@ -12,6 +12,7 @@ export const Community = () => {
   const [creations, setCreations] = useState([])
 
   const { user } = useUser()
+  const currentUserId = user?.id || (isDemoMode() ? 'demo_user' : null)
   const [loading, setLoading] = useState(false)
 
   const { getToken } = useAuth()
@@ -87,7 +88,7 @@ export const Community = () => {
         <p className='text-xs sm:text-sm line-clamp-2 sm:hidden sm:group-hover:block'>{creation.prompt}</p>
         <div className='flex gap-1 items-center ml-auto shrink-0'>
           <p>{(creation.likes || []).length}</p>
-          <Heart onClick={()=> imageLikeToggle(creation.id)} className={`min-w-5 h-5 hover:scale-110 cursor-pointer ${user && (creation.likes || []).includes(user.id) ? 'fill-red-500 text-red-600' : 'text-white'}`} />
+          <Heart onClick={()=> imageLikeToggle(creation.id)} className={`min-w-5 h-5 hover:scale-110 cursor-pointer ${currentUserId && (creation.likes || []).includes(currentUserId) ? 'fill-red-500 text-red-600' : 'text-white'}`} />
         </div>
       </div>
       </div>
