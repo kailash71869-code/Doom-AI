@@ -3,3 +3,6 @@ node_modules/
 .env.*
 dist/
 server/.data/
+test-results/
+playwright-report/
+blob-report/
